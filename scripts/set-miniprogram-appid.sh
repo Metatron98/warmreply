@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 把微信小程序 AppID 写入本地 project.config.json，但不会让 git 提交它。
-# 用法：bash scripts/set-miniprogram-appid.sh wx0123456789abcdef
+# 用法：bash scripts/set-miniprogram-appid.sh <以 wx 开头的 18 位 AppID>
 set -euo pipefail
 cd "$(dirname "$0")/.."
 APPID="${1:-${WX_APPID:-}}"
