@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "暖语 WarmReply — 温暖聊天回复助手",
   "short_name": "暖语",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "读取聊天上下文，结合公开沟通技巧与角色设定，生成温暖、真诚的回复建议；本地可用，可选接入你自己的 OpenAI 兼容模型。",
   "permissions": ["storage"],
   "host_permissions": [

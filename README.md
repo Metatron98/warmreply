@@ -38,7 +38,8 @@
 - **多种使用方式**：
   - 网页聊天页面内悬浮面板（Telegram Web / WhatsApp Web / 微信网页版 / Slack Web / Discord Web）：自动读取最近消息、一键填入输入框（不自动发送）；
   - 浏览器工具栏弹窗：适用于微信桌面版、手机聊天、任意软件 —— 复制聊天记录 → 粘贴 → 生成 → 复制回去；
-  - 本地演示页 `demo/index.html`：不装扩展也能直接体验本地引擎。
+  - 本地演示页 `demo/index.html`：不装扩展也能直接体验本地引擎；
+  - **微信小程序版**（`miniprogram/`）：把同一套引擎装进微信里用 —— 复制微信聊天记录 → 粘贴/读取剪贴板 → 生成 → 复制回复，支持角色设定、需求洞察、自检、反馈和可选模型模式。
 - **扩展设置页**：角色配置、实时话术预览、模型配置与连接测试、技巧库浏览、支持站点说明。
 
 ## 安装扩展
@@ -66,6 +67,40 @@ python3 -m http.server 8000
 ```
 
 演示页会加载与扩展相同的本地引擎，可以直接试用角色设定与回复生成。
+
+## 微信小程序版
+
+源码在 **`miniprogram/`**，和浏览器扩展共用同一份本地引擎（`lib/playbook.js` + `lib/engine.js`，零第三方依赖）。
+
+### 打开与预览
+
+1. 安装并打开 [微信开发者工具](https://developers.weixin.qq.com/miniprogram/dev/devtools/download.html)。
+2. 选择「导入项目」，目录选本仓库的 **`miniprogram/`**。
+3. `miniprogram/project.config.json` 里的 `appid` 目前是 `touristappid`（游客模式，可直接编译看界面）。要真机预览/上传，请换成你自己的小程序 AppID（或把 AppID 发我，我帮你填好）。
+4. 点「编译」即可在模拟器体验；「预览」扫码可在手机微信里试用（需已绑定开发者/体验者）。
+
+### 功能（小程序内）
+
+- 首页：粘贴/从剪贴板读取聊天记录、6 个示例对话、人设摘要、语气快捷切换、生成 3 条回复、「对方可能想要的是…」、发送前自检、一键复制、「换一批」、本地反馈（像我/太腻/太冷）、本次参考的沟通技巧。
+- 设置页：角色设定（称呼、关系、关系阶段、语气、暖度、表情、长度、口头禅、额外要求、6 个预设）与实时话术预览；模型模式配置（OpenAI 兼容接口 + 测试连接）；15 个技巧库；本地反馈统计。
+- 隐私：默认本地模式完全离线；数据只存在小程序本地缓存；不自动发送任何消息。
+
+### 接入模型（可选）
+
+与扩展相同的 OpenAI 兼容接口。注意小程序有域名限制：
+
+- 开发者工具调试时，在「详情 → 本地设置」勾选「不校验合法域名、web-view（业务域名）、TLS 版本以及 HTTPS 证书」即可直连任意 HTTPS 接口；
+- 正式发布前，到微信公众平台「开发管理 → 开发设置 → 服务器域名」把接口域名加入 **request 合法域名**（必须 HTTPS、已备案，且不能是 IP 地址）；
+- **API Key 安全**：小程序里的 Key 存在本机缓存，仅适合自己使用。如果打算公开发布给其他人使用，建议改为自己的服务端/云函数代理（把 Key 放服务端），前端只调用你的代理。
+
+### 发布到微信
+
+1. 在项目根目录 `miniprogram/project.config.json` 填入你的 AppID。
+2. 微信开发者工具点「上传」，填写版本号与备注。
+3. 登录微信公众平台 → 版本管理 → 提交审核 → 审核通过后发布。
+4. 审核注意：AI 生成/聊天辅助类功能可能涉及类目与内容合规要求（例如标注“AI 生成内容仅供参考”、必要时接入微信内容安全接口或调整类目）；本仓库提供的是可运行源码与本地模式，具体资质与审核结果以微信公众平台要求为准。
+
+更新共享引擎：改完 `extension/lib/` 后执行 `bash scripts/sync-miniprogram-libs.sh` 同步到 `miniprogram/lib/`（CI 会校验两边一致）。
 
 ## 怎么用
 
@@ -227,10 +262,12 @@ warmreply/
 │   ├── popup/                 # 工具栏弹窗（手动粘贴模式，适配微信桌面版等）
 │   ├── options/               # 设置页（角色设定、模型配置、技巧库）
 │   └── icons/
+├── miniprogram/               # 微信小程序版（复用同一引擎，可在微信开发者工具中导入）
 ├── demo/                      # 本地演示页（复用同一引擎）
 ├── tests/                     # Node 内置测试运行器测试
 ├── docs/                      # 截图
-├── scripts/pack.sh            # 打包 zip
+├── scripts/pack.sh            # 打包扩展 zip
+├── scripts/sync-miniprogram-libs.sh  # 同步扩展引擎到小程序
 └── .github/workflows/         # CI 与 Release
 ```
 
@@ -242,6 +279,8 @@ warmreply/
 - [x] 本地反馈「像我 / 太腻 / 太冷」统计（已做，仅本机）
 - [ ] 根据本地反馈自动微调后续生成偏好
 - [ ] 更细的情绪强度判断与“先别打扰”建议
+- [x] 微信小程序版（`miniprogram/`，本地离线 + 可选模型模式）
+- [ ] 小程序公开发布用的服务端/云函数代理（隐藏 API Key）
 - [ ] Firefox 版打包与发布
 - [ ] 发布到 Chrome Web Store / Edge Add-ons（需商店账号与审核）
 
@@ -253,4 +292,4 @@ warmreply/
 
 ### English summary
 
-**WarmReply (暖语)** is an open-source, privacy-first Manifest V3 browser extension + local demo that helps you write warmer, more thoughtful chat replies. It reads the recent conversation, detects the other person's intent and emotions across 14 intents, retrieves relevant techniques from a curated library of 15 public communication frameworks (NVC, active listening, Gottman soft start-up, validation, Yes-And, etc.), and generates three ready-to-send reply drafts styled by your persona settings (relationship, tone, warmth, emoji, length). It works fully offline with a built-in template engine, and can optionally call your own OpenAI-compatible endpoint; suggestions are never auto-sent, and nothing is collected. A floating in-page panel supports Telegram Web, WhatsApp Web, WeChat Web, Slack Web and Discord Web; the toolbar popup covers desktop WeChat and any other chat app via copy-paste. Run `node --test tests/*.test.js` to test, or open `demo/index.html` for a no-install demo.
+**WarmReply (暖语)** is an open-source, privacy-first Manifest V3 browser extension + local demo that helps you write warmer, more thoughtful chat replies. It reads the recent conversation, detects the other person's intent and emotions across 14 intents, retrieves relevant techniques from a curated library of 15 public communication frameworks (NVC, active listening, Gottman soft start-up, validation, Yes-And, etc.), and generates three ready-to-send reply drafts styled by your persona settings (relationship, tone, warmth, emoji, length). It works fully offline with a built-in template engine, and can optionally call your own OpenAI-compatible endpoint; suggestions are never auto-sent, and nothing is collected. A floating in-page panel supports Telegram Web, WhatsApp Web, WeChat Web, Slack Web and Discord Web; the toolbar popup covers desktop WeChat and any other chat app via copy-paste, and a WeChat Mini Program version (`miniprogram/`) reuses the same offline engine inside WeChat. Run `node --test tests/*.test.js` to test, or open `demo/index.html` for a no-install demo.

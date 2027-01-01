@@ -19,10 +19,12 @@ jobs:
           node-version: "${{ matrix.node-version }}"
       - name: Run unit tests
         run: node --test tests/*.test.js
-      - name: Syntax check all extension scripts
+      - name: Syntax check all extension and miniprogram scripts
         run: |
-          for f in $(find extension -name '*.js'); do node --check "$f"; done
-      - name: Validate manifest JSON
-        run: node -e "const m=require('./extension/manifest.json'); if(m.manifest_version!==3) process.exit(1); console.log(m.name, m.version)"
+          for f in $(find extension miniprogram -name '*.js'); do node --check "$f"; done
+      - name: Validate manifest and miniprogram JSON
+        run: |
+          node -e "const m=require('./extension/manifest.json'); if(m.manifest_version!==3) process.exit(1); console.log(m.name, m.version)"
+          node -e "const p=require('./miniprogram/project.config.json'); if(p.compileType!=='miniprogram') process.exit(1); console.log('miniprogram', p.appid)"
       - name: Build extension zip
         run: bash scripts/pack.sh

@@ -1,0 +1,161 @@
+<view class="page">
+  <view class="section-intro">
+    <view class="intro-title">角色设定</view>
+    <view class="intro-desc">决定生成的回复用什么身份、分寸和语气跟对方说话。</view>
+  </view>
+
+  <view class="card">
+    <view class="preset-row">
+      <view
+        class="preset"
+        wx:for="{{presets}}"
+        wx:key="key"
+        data-key="{{item.key}}"
+        bindtap="onPreset"
+      >{{item.label}}</view>
+      <view class="preset ghost" bindtap="resetPersona">恢复默认</view>
+    </view>
+
+    <view class="field">
+      <text class="field-label">怎么称呼对方（可留空）</text>
+      <input class="field-input" value="{{form.nickname}}" data-field="nickname" bindinput="onFormInput" maxlength="20" placeholder="例如：小林、王老师" placeholder-class="placeholder" />
+    </view>
+
+    <view class="field-grid">
+      <view class="field">
+        <text class="field-label">你们的关系</text>
+        <picker mode="selector" range="{{relations}}" range-key="label" value="{{relationIndex}}" bindchange="onRelationChange">
+          <view class="picker">{{relations[relationIndex].label}}</view>
+        </picker>
+      </view>
+      <view class="field">
+        <text class="field-label">关系阶段</text>
+        <picker mode="selector" range="{{stages}}" range-key="label" value="{{stageIndex}}" bindchange="onStageChange">
+          <view class="picker">{{stages[stageIndex].label}}</view>
+        </picker>
+      </view>
+      <view class="field">
+        <text class="field-label">默认语气</text>
+        <picker mode="selector" range="{{tones}}" range-key="label" value="{{toneIndex}}" bindchange="onToneChange">
+          <view class="picker">{{tones[toneIndex].label}}</view>
+        </picker>
+      </view>
+      <view class="field">
+        <text class="field-label">表情符号</text>
+        <picker mode="selector" range="{{emojis}}" range-key="label" value="{{emojiIndex}}" bindchange="onEmojiChange">
+          <view class="picker">{{emojis[emojiIndex].label}}</view>
+        </picker>
+      </view>
+      <view class="field">
+        <text class="field-label">回复长度</text>
+        <picker mode="selector" range="{{lengths}}" range-key="label" value="{{lengthIndex}}" bindchange="onLengthChange">
+          <view class="picker">{{lengths[lengthIndex].label}}</view>
+        </picker>
+      </view>
+      <view class="field">
+        <text class="field-label">我的口头禅（选填）</text>
+        <input class="field-input" value="{{form.catchphrase}}" data-field="catchphrase" bindinput="onFormInput" maxlength="12" placeholder="例如：哈哈、嗯呢" placeholder-class="placeholder" />
+      </view>
+    </view>
+
+    <view class="field">
+      <view class="slider-head">
+        <text class="field-label">温暖程度</text>
+        <text class="slider-value">{{form.warmth}} / 5</text>
+      </view>
+      <slider min="1" max="5" step="1" value="{{form.warmth}}" activeColor="#ff8a9b" backgroundColor="#f3d8d2" block-color="#ff8a9b" block-size="22" bindchange="onWarmthChange" />
+    </view>
+
+    <view class="field">
+      <text class="field-label">额外要求（写入模型提示词；本地模式不生效）</text>
+      <textarea class="field-textarea" value="{{form.custom}}" data-field="custom" bindinput="onFormInput" maxlength="500" placeholder="例如：真诚自然，不油腻，不用土味情话；先接情绪，不急给建议。" placeholder-class="placeholder" />
+    </view>
+
+    <view class="stage-guide">{{stages[stageIndex].label}}：{{stages[stageIndex].guide}}</view>
+
+    <view class="preview">
+      <view class="preview-title">本地话术预览（示例：对方说“今天好累啊，加班到现在”）</view>
+      <view class="preview-need">对方可能想要的是：{{previewNeed}}</view>
+      <view class="preview-item" wx:for="{{previewReplies}}" wx:key="id">
+        <text>{{item.text}}</text>
+        <text class="preview-check {{item.checkOk ? '' : 'warn'}}">{{item.checkText}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="section-intro">
+    <view class="intro-title">回复模型（可选）</view>
+    <view class="intro-desc">不开启时完全离线使用本地话术。开启后对话会发给你自己配置的 OpenAI 兼容接口。</view>
+  </view>
+
+  <view class="card">
+    <view class="switch-row">
+      <view class="switch-text">
+        <view class="switch-title">启用模型模式</view>
+        <view class="switch-desc">OpenAI / DeepSeek / 通义 / Ollama 等兼容接口</view>
+      </view>
+      <switch checked="{{llm.enabled}}" color="#ff8a9b" bindchange="onLlmSwitch" />
+    </view>
+    <view class="field">
+      <text class="field-label">接口地址（Base URL）</text>
+      <input class="field-input" value="{{llm.baseUrl}}" data-field="baseUrl" bindinput="onLlmInput" placeholder="https://api.openai.com/v1" placeholder-class="placeholder" />
+    </view>
+    <view class="field">
+      <text class="field-label">模型名</text>
+      <input class="field-input" value="{{llm.model}}" data-field="model" bindinput="onLlmInput" placeholder="例如：gpt-4o-mini、deepseek-chat" placeholder-class="placeholder" />
+    </view>
+    <view class="field">
+      <text class="field-label">API Key（只保存在本机小程序缓存）</text>
+      <input class="field-input" password="{{true}}" value="{{llm.apiKey}}" data-field="apiKey" bindinput="onLlmInput" placeholder="sk-…" placeholder-class="placeholder" />
+    </view>
+    <view class="row">
+      <view class="mini-btn {{testing ? 'disabled' : ''}}" bindtap="testLlm">{{testing ? '测试中…' : '测试连接'}}</view>
+      <text class="llm-status {{llmStatusClass}}">{{llmStatus}}</text>
+    </view>
+    <view class="note">提示：正式发布前需在小程序后台把接口域名加入 request 合法域名（必须 HTTPS）；开发者工具里可先勾选“不校验合法域名”调试。API Key 保存在本机缓存，仅适合个人使用；如果打算公开发布给其他人用，建议改为自己的服务端或云函数代理，不要把 Key 放在前端。</view>
+  </view>
+
+  <view class="card">
+    <view class="tips-toggle" bindtap="toggleTech">
+      <view>
+        <view class="intro-title small">内置沟通技巧库（{{techniques.length}} 个）</view>
+        <view class="intro-desc inline">整理自公开沟通框架，点击展开查看步骤与示例</view>
+      </view>
+      <text class="link">{{showTech ? '收起' : '展开'}}</text>
+    </view>
+    <view wx:if="{{showTech}}">
+      <view class="principles">
+        <view class="tech-title">表达原则</view>
+        <view class="principle" wx:for="{{principles}}" wx:key="*this">· {{item}}</view>
+      </view>
+      <view class="tech" wx:for="{{techniques}}" wx:key="id">
+        <view class="tech-name">{{item.name}} <text class="tech-en">{{item.en}}</text></view>
+        <view class="tech-summary">{{item.summary}}</view>
+        <view class="tech-steps">
+          <view wx:for="{{item.steps}}" wx:for-item="step" wx:key="*this">- {{step}}</view>
+        </view>
+        <view class="tech-example">示例：{{item.example}}</view>
+        <view class="tech-source">来源：{{item.source}}</view>
+      </view>
+      <view class="principles">
+        <view class="tech-title">参考的公开沟通框架（非代码依赖）</view>
+        <view class="principle" wx:for="{{references}}" wx:key="title">· {{item.title}} — {{item.note}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="tips-toggle">
+      <view>
+        <view class="intro-title small">本地反馈统计</view>
+        <view class="intro-desc inline">“像我 / 太腻 / 太冷”的点击次数，只存在本机</view>
+      </view>
+      <view class="mini-btn" bindtap="resetFeedback">清零</view>
+    </view>
+    <view class="feedback-text">{{feedbackText}}</view>
+  </view>
+
+  <button class="primary-btn save-btn" bindtap="save">保存设置</button>
+
+  <view class="footer">暖语 WarmReply · 建议只是草稿，不会自动发送。不收集、不上传任何数据；开启模型模式后对话仅发送到你填写的接口。</view>
+</view>

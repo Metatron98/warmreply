@@ -1,0 +1,99 @@
+<view class="page">
+  <view class="hero">
+    <view class="hero-logo">暖语</view>
+    <view class="hero-text">
+      <view class="hero-title">暖语 <text class="hero-sub">WarmReply</text></view>
+      <view class="hero-desc">聊天副驾 · 读完上下文，给你几条温暖、自然的回复</view>
+    </view>
+    <view class="gear-btn" bindtap="goSettings">设置</view>
+  </view>
+
+  <view class="card">
+    <view class="card-head">
+      <text class="card-title">对话上下文</text>
+      <text class="card-hint">对方：… / 我：…</text>
+    </view>
+    <textarea
+      class="context"
+      value="{{contextText}}"
+      bindinput="onInput"
+      placeholder="{{placeholder}}"
+      maxlength="4000"
+      show-confirm-bar="{{false}}"
+      cursor-spacing="20"
+    />
+    <view class="tool-row">
+      <view class="mini-btn" bindtap="pasteClipboard">从剪贴板粘贴</view>
+      <view class="mini-btn" bindtap="clearAll">清空</view>
+      <text class="tool-tip">复制微信聊天记录后粘贴到这里</text>
+    </view>
+    <view class="samples">
+      <view class="sample" wx:for="{{samples}}" wx:key="label" data-index="{{index}}" bindtap="useSample">{{item.label}}</view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="persona-row">
+      <text class="persona-text">{{personaSummary}}</text>
+      <text class="link" bindtap="goSettings">调整</text>
+    </view>
+    <view class="tone-row">
+      <text class="tone-label">语气</text>
+      <view
+        class="tone {{tone === item.id ? 'active' : ''}}"
+        wx:for="{{tones}}"
+        wx:key="id"
+        data-tone="{{item.id}}"
+        bindtap="selectTone"
+      >{{item.label}}</view>
+    </view>
+    <view class="mode-row">
+      <text class="badge {{modeIsLlm ? 'badge-llm' : ''}}">{{modeText}}</text>
+      <text class="mode-tip">建议只是草稿，不会自动发送</text>
+    </view>
+    <button class="primary-btn" bindtap="generate" loading="{{loading}}" disabled="{{loading}}">
+      {{loading ? '正在想温暖一点的回复…' : '生成温暖回复'}}
+    </button>
+    <view class="notice" wx:if="{{notice}}">{{notice}}</view>
+  </view>
+
+  <view class="card need-card" wx:if="{{need}}">
+    <text class="need">对方可能想要的是：</text>
+    <text class="need-strong">{{need}}</text>
+  </view>
+
+  <view wx:if="{{replies.length}}">
+    <view class="section-head">
+      <text class="section-title">回复建议</text>
+      <view class="mini-btn" bindtap="generate">换一批</view>
+    </view>
+    <view class="card reply-card" wx:for="{{replies}}" wx:key="id">
+      <text class="reply-text" user-select="{{true}}">{{item.text}}</text>
+      <text class="why" wx:if="{{item.why}}">为什么这样回：{{item.why}}</text>
+      <text class="check {{item.checkOk ? '' : 'warn'}}">{{item.checkText}}</text>
+      <view class="actions">
+        <view class="action-btn" data-text="{{item.text}}" bindtap="copyReply">复制</view>
+        <view class="feedback-group">
+          <view class="fb-btn {{item.fbDone === 'like' ? 'done' : ''}}" data-index="{{index}}" data-kind="like" bindtap="onFeedback">像我</view>
+          <view class="fb-btn {{item.fbDone === 'tooSweet' ? 'done' : ''}}" data-index="{{index}}" data-kind="tooSweet" bindtap="onFeedback">太腻</view>
+          <view class="fb-btn {{item.fbDone === 'tooCold' ? 'done' : ''}}" data-index="{{index}}" data-kind="tooCold" bindtap="onFeedback">太冷</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="card" wx:if="{{techniques.length}}">
+    <view class="tips-toggle" bindtap="toggleTips">
+      <text class="section-title">这次参考的沟通技巧</text>
+      <text class="link">{{showTips ? '收起' : '展开'}}</text>
+    </view>
+    <view wx:if="{{showTips}}">
+      <view class="tip" wx:for="{{techniques}}" wx:key="id">
+        <view><text class="tip-name">{{item.name}}</text><text>：{{item.summary}}</text></view>
+        <view class="tip-example">示例：{{item.example}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="footer">建议只是草稿，不会自动发送。未开启模型模式时内容完全在本机处理。</view>
+</view>
