@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: ["20", "22", "24"]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "${{ matrix.node-version }}"
+      - name: Run unit tests
+        run: node --test tests/*.test.js
+      - name: Syntax check all extension scripts
+        run: |
+          for f in $(find extension -name '*.js'); do node --check "$f"; done
+      - name: Validate manifest JSON
+        run: node -e "const m=require('./extension/manifest.json'); if(m.manifest_version!==3) process.exit(1); console.log(m.name, m.version)"
+      - name: Build extension zip
+        run: bash scripts/pack.sh

@@ -1,0 +1,47 @@
+name: Bug 报告 / Bug report
+description: 报告误判、适配器失效、界面或模型接入问题
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: 感谢反馈！请务必**脱敏**，不要粘贴真实聊天内容、姓名、联系方式或 API Key。
+  - type: input
+    id: browser
+    attributes:
+      label: 浏览器与版本
+      placeholder: "Chrome 130 / Edge 130"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 暖语版本
+      placeholder: "0.1.0（见 chrome://extensions）"
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: 使用场景
+      options:
+        - 页面内悬浮面板（指定聊天站点）
+        - 工具栏弹窗（手动粘贴）
+        - 设置页 / 模型模式
+        - 演示页 demo/
+        - 其他
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: 复现步骤与脱敏后的示例
+      description: 例如使用的对话片段（替换成虚构内容）、点了哪些按钮、发生了什么
+      render: bash
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望行为 vs 实际行为
+    validations:
+      required: true

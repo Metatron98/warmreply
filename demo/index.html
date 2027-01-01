@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>暖语 WarmReply · 在线演示</title>
+  <link rel="icon" href="../extension/icons/icon-48.png">
+  <link rel="stylesheet" href="demo.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="logo-mark">暖语</div>
+      <div>
+        <h1>暖语 <span>WarmReply</span></h1>
+        <p>读完上下文，结合公开沟通技巧与角色设定，给你几条温暖、自然、可以直接发的回复。</p>
+      </div>
+    </div>
+  </header>
+  <main class="layout">
+    <section class="panel chat-panel">
+      <div class="panel-head">
+        <h2>对话上下文</h2>
+        <div class="examples" id="examples"></div>
+      </div>
+      <textarea id="context" class="context" spellcheck="false" placeholder="每行一条，例如：&#10;对方：今天加班到好晚，好累&#10;我：辛苦了，吃饭了吗？&#10;对方：还没呢"></textarea>
+      <p class="hint">「对方：…」是对方说的话，「我：…」是你自己说的话；直接粘贴聊天记录也可以，没写前缀的行会当作对方说的。</p>
+    </section>
+    <section class="panel side-panel">
+      <div class="panel-head">
+        <h2>角色设定</h2>
+      </div>
+      <div class="presets" id="presets"></div>
+      <div class="form-grid">
+        <label>称呼对方<input id="nickname" type="text" maxlength="20" placeholder="可留空，如：小林"></label>
+        <label>关系<select id="relation"></select></label>
+        <label>关系阶段<select id="stage"></select></label>
+        <label>语气<select id="tone"></select></label>
+        <label>长度<select id="length"></select></label>
+        <label>表情<select id="emoji"></select></label>
+        <label>口头禅（选填）<input id="catchphrase" type="text" maxlength="12" placeholder="如：哈哈、嗯呢"></label>
+        <label>温暖程度 <b id="warmthValue">5</b>/5<input id="warmth" type="range" min="1" max="5" step="1" value="5"></label>
+      </div>
+      <button id="generateBtn" class="generate" type="button">生成温暖回复</button>
+      <p class="hint">演示页完全在浏览器本地运行，不联网、不上传内容。扩展版还可以接入你自己配置的模型（OpenAI 兼容接口）。</p>
+    </section>
+    <section class="panel results-panel">
+      <div class="panel-head">
+        <h2>回复建议</h2>
+        <div class="tag-row">
+          <span id="intentTag" class="tag"></span>
+          <button id="againBtn" class="example" type="button">换一批</button>
+        </div>
+      </div>
+      <div id="needEl" class="need" hidden></div>
+      <div id="results" class="results"></div>
+      <details id="tips" class="tips">
+        <summary>这次参考的沟通技巧</summary>
+        <div id="tipsBody"></div>
+      </details>
+    </section>
+  </main>
+  <footer class="foot">
+    暖语 WarmReply · MIT License · <a href="../extension/options/options.html">扩展设置页（需安装扩展后使用）</a>
+  </footer>
+  <script src="../extension/lib/playbook.js"></script>
+  <script src="../extension/lib/engine.js"></script>
+  <script src="demo.js"></script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>暖语 WarmReply</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="head">
+    <div class="brand">
+      <span class="logo">暖语</span>
+      <span class="sub">WarmReply 聊天回复助手</span>
+    </div>
+    <div class="row">
+      <button id="settingsBtn" class="icon-btn" title="设置" type="button">⚙</button>
+    </div>
+  </header>
+  <main class="body">
+    <div class="meta">
+      <span id="modeBadge" class="badge">本地模式</span>
+      <span class="meta-text">复制聊天记录（如微信桌面端），粘贴到下面即可</span>
+    </div>
+    <div class="persona-line">
+      <span id="personaSummary" class="persona-summary"></span>
+      <button id="personaBtn" class="mini" type="button">换人设 / 设置</button>
+    </div>
+    <textarea id="context" class="context" spellcheck="false" placeholder="每行一条，例如：&#10;对方：今天加班到好晚，好累&#10;我：辛苦了，吃饭了吗？&#10;对方：还没呢"></textarea>
+    <div class="row between">
+      <button id="clearBtn" class="mini" type="button">清空</button>
+      <div class="row">
+        <span class="label">语气</span>
+        <div id="toneChips" class="row"></div>
+      </div>
+    </div>
+    <button id="generateBtn" class="generate" type="button">生成温暖回复</button>
+    <div id="notice" class="notice" hidden></div>
+    <div id="needEl" class="need" hidden></div>
+    <div id="resultsHead" class="results-head" hidden>
+      <span class="results-title">回复建议</span>
+      <button id="againBtn" class="mini" type="button">换一批</button>
+    </div>
+    <div id="results" class="results"></div>
+    <details id="tips" class="tips">
+      <summary>这次参考的沟通技巧</summary>
+      <div id="tipsBody"></div>
+    </details>
+  </main>
+  <footer class="foot">建议只是草稿，不会自动发送。未配置模型时内容完全在本机处理。</footer>
+  <script src="../lib/playbook.js"></script>
+  <script src="../lib/engine.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

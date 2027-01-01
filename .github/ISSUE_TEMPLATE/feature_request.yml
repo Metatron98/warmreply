@@ -1,0 +1,21 @@
+name: 功能建议 / Feature request
+description: 新适配器、新沟通技巧、话术改进或易用性建议
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 想解决什么问题
+      description: 描述真实聊天场景或使用困难（请脱敏）
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 建议的做法
+      description: 例如新增哪个聊天站点适配器、补充哪个沟通技巧、希望怎样交互
+  - type: textarea
+    id: example
+    attributes:
+      label: 示例
+      render: bash

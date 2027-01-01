@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>暖语 WarmReply 设置</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div class="page">
+    <header class="top">
+      <div>
+        <h1>暖语 <span>WarmReply</span></h1>
+        <p class="subtitle">温暖、真诚、有边界感的聊天回复助手 · 设置</p>
+      </div>
+      <div class="top-actions">
+        <button id="resetBtn" class="btn ghost" type="button">恢复默认</button>
+        <button id="saveBtn" class="btn primary" type="button">保存设置</button>
+      </div>
+    </header>
+    <div id="savedNotice" class="toast" hidden>已保存</div>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>1. 角色设定</h2>
+        <p>决定生成的回复用什么身份、语气和长度跟你关心的人说话。</p>
+      </div>
+      <div class="presets" id="presets"></div>
+      <div class="grid">
+        <label class="field">
+          <span>怎么称呼对方（可留空）</span>
+          <input id="nickname" type="text" maxlength="20" placeholder="例如：小林、宝贝、王老师">
+        </label>
+        <label class="field">
+          <span>你们的关系</span>
+          <select id="relation"></select>
+        </label>
+        <label class="field">
+          <span>关系阶段</span>
+          <select id="stage"></select>
+        </label>
+        <label class="field">
+          <span>默认语气</span>
+          <select id="tone"></select>
+        </label>
+        <label class="field">
+          <span>我的口头禅（选填）</span>
+          <input id="catchphrase" type="text" maxlength="12" placeholder="例如：哈哈、嗯呢、好嘞">
+        </label>
+        <label class="field">
+          <span>表情符号</span>
+          <select id="emoji"></select>
+        </label>
+        <label class="field">
+          <span>回复长度</span>
+          <select id="length"></select>
+        </label>
+        <label class="field">
+          <span>温暖程度：<b id="warmthValue">5</b> / 5</span>
+          <input id="warmth" type="range" min="1" max="5" step="1" value="5">
+        </label>
+      </div>
+      <label class="field full">
+        <span>额外要求（会写进模型提示词；本地模式不生效）</span>
+        <textarea id="custom" rows="3" maxlength="500" placeholder="例如：真诚自然，不油腻，不用土味情话；对方累的时候先接情绪，不急着给建议。"></textarea>
+      </label>
+      <div class="preview">
+        <div class="preview-title">本地话术预览（示例对话：对方说“今天好累啊，加班到现在”）</div>
+        <div id="previewNeed" class="preview-need"></div>
+        <div id="previewBody" class="preview-body"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>2. 回复模型（可选）</h2>
+        <p>不开启时完全使用内置的本地话术，离线可用。开启后可以把对话上下文发给<strong>你自己配置的</strong> OpenAI 兼容接口，生成更贴合语境的回复；密钥只保存在本机浏览器里。</p>
+      </div>
+      <label class="switch">
+        <input id="llmEnabled" type="checkbox">
+        <span>启用模型模式（OpenAI 兼容接口：OpenAI / DeepSeek / 通义 / Ollama / vLLM 等）</span>
+      </label>
+      <div class="grid">
+        <label class="field">
+          <span>接口地址（Base URL）</span>
+          <input id="llmBaseUrl" type="url" placeholder="https://api.openai.com/v1">
+        </label>
+        <label class="field">
+          <span>模型名</span>
+          <input id="llmModel" type="text" placeholder="例如：gpt-4o-mini、deepseek-chat、qwen2.5:7b">
+        </label>
+        <label class="field">
+          <span>API Key（只保存在本机）</span>
+          <input id="llmApiKey" type="password" autocomplete="off" placeholder="sk-…">
+        </label>
+      </div>
+      <div class="row">
+        <button id="grantBtn" class="btn ghost" type="button">授权访问该接口域名</button>
+        <button id="testBtn" class="btn ghost" type="button">测试连接</button>
+        <span id="llmStatus" class="status"></span>
+      </div>
+      <p class="note">提示：扩展只申请了聊天站点的访问权限；调用你自己的模型接口前，需要点一次“授权访问该接口域名”（浏览器会记住）。如果不想授权或没有密钥，保持“关闭”即可使用本地模式。</p>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>3. 内置沟通技巧库</h2>
+        <p>本地模式与模型模式都会参考这些公开的沟通方法；内容为项目整理的摘要，点击可展开步骤与示例。</p>
+      </div>
+      <details class="sub-card" open>
+        <summary>表达原则</summary>
+        <ul id="principles" class="list"></ul>
+      </details>
+      <div id="techniques" class="techniques"></div>
+      <details class="sub-card">
+        <summary>参考的公开沟通框架（非代码依赖）</summary>
+        <ul id="references" class="list"></ul>
+      </details>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>4. 支持站点与使用方式</h2>
+      </div>
+      <ul class="list">
+        <li><b>页面内悬浮面板：</b>Telegram Web、WhatsApp Web、微信网页版（若你的账号还能登录）、Slack Web、Discord Web —— 自动读取最近消息，一键填入输入框（不自动发送）。</li>
+        <li><b>微信桌面版 / 手机 / 其他聊天软件：</b>复制聊天记录，点击浏览器工具栏的“暖语”图标，粘贴到弹窗里生成回复，再复制回去发送。</li>
+        <li>站点页面改版可能导致选择器失效，此时在面板里手动粘贴对话即可，欢迎提交 Issue / PR 更新适配器。</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>5. 本地反馈统计</h2>
+        <p>在回复卡片上点“像我 / 太腻 / 太冷”只会在本机累加次数，用来回顾自己的偏好，不会上传到任何地方。</p>
+      </div>
+      <div class="row">
+        <span id="feedbackStats" class="status"></span>
+        <button id="resetFeedbackBtn" class="btn ghost" type="button">清零反馈统计</button>
+      </div>
+    </section>
+
+    <footer class="footer">
+      隐私说明：本扩展不收集、不上传任何数据。未启用模型模式时，所有处理都在你的浏览器内完成；启用后，对话上下文只发送到你在上面填写的接口地址。所有回复都只是草稿，不会自动发送。
+    </footer>
+  </div>
+  <script src="../lib/playbook.js"></script>
+  <script src="../lib/engine.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>
