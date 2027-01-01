@@ -142,6 +142,15 @@ test("public repository keeps a placeholder AppID, never the real one", () => {
   assert.deepEqual(leaks, []);
 });
 
+test("upload helper never stores secrets or AppIDs", () => {
+  const script = read("../scripts/upload-miniprogram.js");
+  assert.ok(script.includes("WX_UPLOAD_KEY"));
+  assert.ok(!/wx[0-9a-f]{16}/i.test(script));
+  assert.ok(!/PRIVATE KEY/.test(script));
+  const ignore = fs.readFileSync(path.join(ROOT, ".gitignore"), "utf8");
+  assert.ok(/private\.\*\.key/.test(ignore));
+});
+
 test("miniprogram engine and playbook stay in sync with the extension", () => {
   for (const name of ["playbook.js", "engine.js"]) {
     const ext = fs.readFileSync(path.join(ROOT, "extension/lib", name), "utf8");

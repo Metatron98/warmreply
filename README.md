@@ -100,6 +100,8 @@ python3 -m http.server 8000
 3. 登录微信公众平台 → 版本管理 → 提交审核 → 审核通过后发布。
 4. 审核注意：AI 生成/聊天辅助类功能可能涉及类目与内容合规要求（例如标注“AI 生成内容仅供参考”、必要时接入微信内容安全接口或调整类目）；本仓库提供的是可运行源码与本地模式，具体资质与审核结果以微信公众平台要求为准。
 
+CI 上传：`bash scripts/upload-miniprogram.sh --key ~/warmreply-upload.key --version 0.3.0 --desc "体验版"`（需要小程序后台的代码上传密钥与上传 IP 白名单；脚本自动安装 `miniprogram-ci`，密钥只从本地读取，不入库）。上传后在公众平台「版本管理 → 开发版本 → 选为体验版」即可自用。
+
 更新共享引擎：改完 `extension/lib/` 后执行 `bash scripts/sync-miniprogram-libs.sh` 同步到 `miniprogram/lib/`（CI 会校验两边一致）。
 
 ## 怎么用

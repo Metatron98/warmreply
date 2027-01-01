@@ -47,6 +47,26 @@ miniprogram/
 - AI 生成/聊天辅助类功能可能涉及类目与内容合规要求（如标注“AI 生成内容仅供参考”、接入内容安全能力等），以微信平台审核要求为准。
 - 更新共享引擎：在仓库根目录执行 `bash scripts/sync-miniprogram-libs.sh`，然后重新编译。
 
+## 用 miniprogram-ci 上传（可选）
+
+适合让脚本/AI 代你上传开发版本：
+
+1. 微信公众平台「开发管理 → 开发设置 → 小程序代码上传」：
+   - 生成并下载**代码上传密钥**，保存到本机 `~/warmreply-upload.key`（不要放进仓库）；
+   - 在同一页面把执行上传这台机器的公网 IP 加入**上传 IP 白名单**。
+2. 确保本机 `miniprogram/project.config.json` 已写入真实 AppID（`bash scripts/set-miniprogram-appid.sh <AppID>`，不会提交到 git）。
+3. 在仓库根目录执行：
+
+```bash
+bash scripts/upload-miniprogram.sh --key ~/warmreply-upload.key --version 0.3.0 --desc "暖语体验版"
+# 只生成预览二维码：
+bash scripts/upload-miniprogram.sh --key ~/warmreply-upload.key --preview --qr dist/preview.jpg
+```
+
+脚本会自动在 `~/.warmreply-ci` 安装 `miniprogram-ci`，读取本地 AppID 和密钥上传，不会把密钥写入仓库或打印出来。
+
+4. 上传成功后，打开 [微信公众平台](https://mp.weixin.qq.com) → 管理 → 版本管理 → 开发版本 → 点「选为体验版」，并确认自己是体验成员（管理员默认可用），即可在微信里长期使用体验版。
+
 ## 开发测试
 
 仓库根目录执行：
