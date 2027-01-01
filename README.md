@@ -76,7 +76,7 @@ python3 -m http.server 8000
 
 1. 安装并打开 [微信开发者工具](https://developers.weixin.qq.com/miniprogram/dev/devtools/download.html)。
 2. 选择「导入项目」，目录选本仓库的 **`miniprogram/`**。
-3. `miniprogram/project.config.json` 里的 `appid` 目前是 `touristappid`（游客模式，可直接编译看界面）。要真机预览/上传，请换成你自己的小程序 AppID（或把 AppID 发我，我帮你填好）。
+3. 出于隐私，公开仓库里的 `miniprogram/project.config.json` 使用 `touristappid` 占位（游客模式可直接编译看界面）。要真机预览/上传，请在本地执行一次 `bash scripts/set-miniprogram-appid.sh <你的小程序 AppID>`：脚本会把 AppID 写进本地 `project.config.json`，并通过 `git skip-worktree` 确保这个改动**不会**被提交到公开仓库（也可以直接在开发者工具里改 AppID）。
 4. 点「编译」即可在模拟器体验；「预览」扫码可在手机微信里试用（需已绑定开发者/体验者）。
 
 ### 功能（小程序内）
@@ -95,7 +95,7 @@ python3 -m http.server 8000
 
 ### 发布到微信
 
-1. 在项目根目录 `miniprogram/project.config.json` 填入你的 AppID。
+1. 在本地运行 `bash scripts/set-miniprogram-appid.sh <你的小程序 AppID>`（只改本地文件，不提交到仓库）；或直接在微信开发者工具「详情 → 基本信息」里设置 AppID。
 2. 微信开发者工具点「上传」，填写版本号与备注。
 3. 登录微信公众平台 → 版本管理 → 提交审核 → 审核通过后发布。
 4. 审核注意：AI 生成/聊天辅助类功能可能涉及类目与内容合规要求（例如标注“AI 生成内容仅供参考”、必要时接入微信内容安全接口或调整类目）；本仓库提供的是可运行源码与本地模式，具体资质与审核结果以微信公众平台要求为准。

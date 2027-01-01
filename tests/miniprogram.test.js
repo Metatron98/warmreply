@@ -10,6 +10,15 @@ function read(rel) {
   return fs.readFileSync(path.join(MP, rel), "utf8");
 }
 
+function trackedFileContent(rel) {
+  try {
+    const { execFileSync } = require("node:child_process");
+    return execFileSync("git", ["show", "HEAD:miniprogram/" + rel], { cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+  } catch (e) {
+    return read(rel);
+  }
+}
+
 let storage;
 let clipboard;
 let toasts;
@@ -91,7 +100,8 @@ function flush() {
 test("miniprogram project files are valid and complete", () => {
   const project = JSON.parse(read("project.config.json"));
   assert.equal(project.compileType, "miniprogram");
-  assert.equal(project.appid, "touristappid");
+  assert.equal(typeof project.appid, "string");
+  assert.ok(project.appid.length > 0);
   assert.equal(project.setting.es6, true);
   assert.equal(project.setting.enhance, true);
   const app = JSON.parse(read("app.json"));
@@ -105,6 +115,31 @@ test("miniprogram project files are valid and complete", () => {
   assert.ok(JSON.parse(read("sitemap.json")).rules.length >= 1);
   assert.ok(fs.existsSync(path.join(MP, "app.js")));
   assert.ok(fs.existsSync(path.join(MP, "app.wxss")));
+});
+
+test("public repository keeps a placeholder AppID, never the real one", () => {
+  const committed = JSON.parse(trackedFileContent("project.config.json"));
+  assert.equal(committed.appid, "touristappid", "committed miniprogram/project.config.json must keep the touristappid placeholder");
+  // No real-looking WeChat AppID (wx + 16 hex chars) may be committed anywhere in tracked files.
+  const { execFileSync } = require("node:child_process");
+  let files = [];
+  try {
+    files = execFileSync("git", ["ls-files"], { cwd: ROOT, encoding: "utf8" }).split("\n").filter(Boolean);
+  } catch (e) {
+    files = [];
+  }
+  const leaks = [];
+  for (const file of files) {
+    if (/\.(png|zip|jpg|jpeg|gif|ico)$/i.test(file)) continue;
+    let content = "";
+    try {
+      content = execFileSync("git", ["show", "HEAD:" + file], { cwd: ROOT, encoding: "utf8", maxBuffer: 10 * 1024 * 1024, stdio: ["ignore", "pipe", "ignore"] });
+    } catch (e) {
+      continue;
+    }
+    if (/\bwx[0-9a-f]{16}\b/i.test(content)) leaks.push(file);
+  }
+  assert.deepEqual(leaks, []);
 });
 
 test("miniprogram engine and playbook stay in sync with the extension", () => {
